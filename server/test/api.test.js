@@ -22,6 +22,25 @@ test("health endpoint responds", async () => {
   const response = await request(app).get("/api/health");
   assert.equal(response.status, 200); assert.equal(response.body.status, "ok");
 });
+test("new student profile starts with empty academic fields", async () => {
+  const registration = await request(app).post("/api/auth/register").send({
+    name: "New Student",
+    email: "newstudent@campusconnect.edu",
+    password: "Student123!"
+  });
+
+  assert.equal(registration.status, 201);
+  assert.ok(registration.body.token);
+
+  const profile = await request(app)
+    .get("/api/profile")
+    .set("Authorization", `Bearer ${registration.body.token}`);
+
+  assert.equal(profile.status, 200);
+  assert.equal(profile.body.profile.major, "");
+  assert.equal(profile.body.profile.bio, "");
+  assert.equal(profile.body.profile.interests, "");
+});
 
 test("student can log in and list groups", async () => {
   assert.ok(token);

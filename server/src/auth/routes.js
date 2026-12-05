@@ -21,7 +21,10 @@ authRouter.post("/register", async (req, res) => {
   if (getOne("SELECT id FROM users WHERE email = ?", [email])) return res.status(409).json({ message: "An account with this email already exists." });
 
   const passwordHash = await bcrypt.hash(password, 10);
-  const result = run("INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)", [name, email, passwordHash]);
+  const result = run(
+  "INSERT INTO users (name, email, password_hash, major, bio, interests) VALUES (?, ?, ?, ?, ?, ?)",
+  [name, email, passwordHash, "", "", ""]
+  );
   const user = getOne("SELECT id, name, email, role FROM users WHERE id = ?", [result.id]);
   res.status(201).json({ user: publicUser(user), token: createToken(user) });
 });

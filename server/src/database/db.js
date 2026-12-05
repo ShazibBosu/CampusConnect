@@ -41,7 +41,7 @@ function createSchema() {
       password_hash TEXT NOT NULL,
       role TEXT NOT NULL DEFAULT 'student' CHECK(role IN ('student', 'admin')),
       bio TEXT DEFAULT '',
-      major TEXT DEFAULT 'Computer Science',
+      major TEXT DEFAULT '',
       interests TEXT DEFAULT '',
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
