@@ -90,7 +90,7 @@ Run:
 npm test
 ```
 
-The automated tests verify the API health check, authentication, group listing and creation, event creation, and RSVP workflow. Complete the additional scenarios in [MANUAL_TEST_PLAN.md](MANUAL_TEST_PLAN.md).
+The automated test suite currently contains nine API tests. It verifies the health endpoint, login and group listing, new-account profile defaults, study-group creation, event creation and RSVP, rejection of incorrect credentials, administrator access control, duplicate group-membership prevention, and duplicate RSVP prevention. Complete the additional interface and deployment scenarios in [MANUAL_TEST_PLAN.md](MANUAL_TEST_PLAN.md).
 
 ## Production build
 
@@ -118,9 +118,15 @@ See [docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md).
 
 ## Deployment status
 
-The repository includes a Netlify configuration for the React frontend. The Express API must be deployed to a Node-compatible host with persistent file storage, and the deployed frontend must set `VITE_API_URL` to that API URL. The API host must set `CLIENT_URL` to the deployed Netlify URL.
 
-Deployment should be completed only after the team confirms which backend hosting account it will use. Record every deployment step and environment variable in the final reproduction guide.
+CampusConnect is publicly deployed as an integrated full-stack application:
+
+- Frontend: https://campusconnect-team.netlify.app
+- API health check: https://campusconnect-gmd2.onrender.com/api/health
+
+Netlify builds and publishes the React and Vite frontend from the GitHub `main` branch. Render builds and runs the Node.js and Express API. The frontend uses `VITE_API_URL` to communicate with the deployed API, while the API uses `CLIENT_URL` to restrict cross-origin requests to the Netlify application.
+
+The Render free service may sleep after inactivity, so the first request can take approximately 30 to 60 seconds. Its filesystem is also temporary; newly created accounts and content may be reset after a restart or redeployment. Demonstration accounts and sample content are recreated automatically so the required workflows remain available for evaluation. A production version should use a persistent managed database such as PostgreSQL.
 
 ## Important security notes
 
