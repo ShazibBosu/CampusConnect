@@ -65,3 +65,39 @@ test("student can create and RSVP to an event", async () => {
   const rsvp = await request(app).post(`/api/events/${created.body.id}/rsvp`).set("Authorization", `Bearer ${token}`);
   assert.equal(rsvp.status, 200);
 });
+test("incorrect login credentials are rejected", async () => {
+  const response = await request(app).post("/api/auth/login").send({
+    email: "student@campusconnect.edu",
+    password: "WrongPassword123!"
+  });
+
+  assert.equal(response.status, 401);
+  assert.equal(response.body.message, "Incorrect email or password.");
+});
+
+test("student cannot access administrator endpoints", async () => {
+  const response = await request(app)
+    .get("/api/admin/summary")
+    .set("Authorization", `Bearer ${token}`);
+
+  assert.equal(response.status, 403);
+  assert.equal(response.body.message, "Administrator access required.");
+});
+
+test("duplicate study group membership is rejected", async () => {
+  const response = await request(app)
+    .post("/api/groups/1/join")
+    .set("Authorization", `Bearer ${token}`);
+
+  assert.equal(response.status, 409);
+  assert.equal(response.body.message, "You already joined this group.");
+});
+
+test("duplicate event RSVP is rejected", async () => {
+  const response = await request(app)
+    .post("/api/events/1/rsvp")
+    .set("Authorization", `Bearer ${token}`);
+
+  assert.equal(response.status, 409);
+  assert.equal(response.body.message, "You already RSVP'd to this event.");
+});
